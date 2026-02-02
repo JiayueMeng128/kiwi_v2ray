@@ -126,6 +126,9 @@ int ProxyServer::GetDefaultPortForScheme(Scheme scheme) {
     case SCHEME_HTTPS:
     case SCHEME_QUIC:
       return 443;
+    case SCHEME_UNIX:
+      // Unix domain sockets don't use ports
+      return 0;
     case SCHEME_INVALID:
     case SCHEME_DIRECT:
       break;

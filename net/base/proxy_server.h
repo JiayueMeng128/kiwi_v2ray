@@ -35,6 +35,8 @@ class NET_EXPORT ProxyServer {
     // A QUIC proxy is an HTTP proxy in which QUIC is used as the transport,
     // instead of TCP.
     SCHEME_QUIC    = 1 << 6,
+    // Unix Domain Socket proxy (typically SOCKS over UDS)
+    SCHEME_UNIX    = 1 << 7,
   };
 
   // Default copy-constructor and assignment operator are OK!
@@ -92,6 +94,9 @@ class NET_EXPORT ProxyServer {
 
   // Returns true if this ProxyServer is a QUIC proxy.
   bool is_quic() const { return scheme_ == SCHEME_QUIC; }
+
+  // Returns true if this ProxyServer uses a Unix Domain Socket.
+  bool is_unix() const { return scheme_ == SCHEME_UNIX; }
 
   // Returns true if the ProxyServer's scheme is HTTP compatible (uses HTTP
   // headers, has a CONNECT method for establishing tunnels).

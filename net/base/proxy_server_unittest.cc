@@ -68,6 +68,14 @@ TEST(ProxyServerTest, FromSchemeHostAndPort) {
       {ProxyServer::SCHEME_QUIC, "foopy", absl::nullopt, "", "foopy", 443},
       {ProxyServer::SCHEME_SOCKS4, "foopy", absl::nullopt, "", "foopy", 1080},
       {ProxyServer::SCHEME_SOCKS5, "foopy", absl::nullopt, "", "foopy", 1080},
+
+      // Unix domain socket (path stored in host, port is always 0)
+      {ProxyServer::SCHEME_UNIX, "/tmp/proxy.sock", 0, "0",
+       "/tmp/proxy.sock", 0},
+      {ProxyServer::SCHEME_UNIX, "/data/data/com.app/files/proxy.sock", 0, "0",
+       "/data/data/com.app/files/proxy.sock", 0},
+      {ProxyServer::SCHEME_UNIX, "@abstract_socket", 0, "0",
+       "@abstract_socket", 0},
   };
 
   for (size_t i = 0; i < std::size(tests); ++i) {
@@ -231,6 +239,17 @@ TEST(ProxyServerTest, Properties) {
     EXPECT_FALSE(proxy.is_https());
     EXPECT_FALSE(proxy.is_http_like());
     EXPECT_FALSE(proxy.is_secure_http_like());
+  }
+
+  // UNIX domain socket
+  {
+    auto proxy = PacResultElementToProxyServer("UNIX /tmp/proxy.sock");
+    ASSERT_TRUE(proxy.is_valid());
+    EXPECT_FALSE(proxy.is_http());
+    EXPECT_FALSE(proxy.is_https());
+    EXPECT_FALSE(proxy.is_http_like());
+    EXPECT_FALSE(proxy.is_secure_http_like());
+    EXPECT_TRUE(proxy.is_unix());
   }
 }
 
