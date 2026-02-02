@@ -33,6 +33,7 @@ namespace net {
 // "SOCKS5"
 // "SOCKS" (canonicalizes to "SOCKS4")
 // "QUIC"
+// "UNIX"
 //
 // If <port> is omitted, it will be assumed as the default port for the
 // chosen scheme (via ProxyServer::GetDefaultPortForScheme()).
@@ -65,6 +66,7 @@ NET_EXPORT std::string ProxyServerToPacResultElement(
 // "direct"
 // "https"
 // "quic"
+// "unix"
 //
 // Both <scheme> and <port> are optional. If <scheme> is omitted, it will be
 // assumed as |default_scheme|. If <port> is omitted, it will be assumed as
@@ -82,6 +84,7 @@ NET_EXPORT std::string ProxyServerToPacResultElement(
 //   "http://foopy:17"  {scheme=HTTP, host="foopy", port=17}
 //   "https://foopy:17" {scheme=HTTPS, host="foopy", port=17}
 //   "quic://foopy:17"  {scheme=QUIC, host="foopy", port=17}
+//   "unix:///tmp/proxy.sock"  {scheme=UNIX, host="/tmp/proxy.sock", port=0}
 //   "direct://"        {scheme=DIRECT}
 //   "foopy:X"          INVALID -- bad port.
 NET_EXPORT ProxyServer

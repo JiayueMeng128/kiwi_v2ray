@@ -87,6 +87,17 @@ TEST(ProxySpecificationUtilTest, ProxyUriToProxyServer) {
        ProxyServer::SCHEME_HTTPS, "10.16.3.4", 443, "HTTPS 10.16.3.4:443"},
       {"http://FoO.tEsT:80", "foo.test:80", ProxyServer::SCHEME_HTTP,
        "foo.test", 80, "PROXY foo.test:80"},
+
+      // Unix domain socket URIs:
+      {"unix:///tmp/proxy.sock", "unix:///tmp/proxy.sock",
+       ProxyServer::SCHEME_UNIX, "/tmp/proxy.sock", 0, "UNIX /tmp/proxy.sock"},
+      {"unix:///data/data/com.app/files/proxy.sock",
+       "unix:///data/data/com.app/files/proxy.sock", ProxyServer::SCHEME_UNIX,
+       "/data/data/com.app/files/proxy.sock", 0,
+       "UNIX /data/data/com.app/files/proxy.sock"},
+      {"unix://@abstract_socket", "unix://@abstract_socket",
+       ProxyServer::SCHEME_UNIX, "@abstract_socket", 0,
+       "UNIX @abstract_socket"},
   };
 
   for (const auto& test : tests) {
@@ -207,6 +218,9 @@ TEST(ProxySpecificationUtilTest, PacResultElementToProxyServer) {
       {"PROXY [FEDC:BA98:7654:3210:FEDC:BA98:7654:3210]:10",
        "[fedc:ba98:7654:3210:fedc:ba98:7654:3210]:10"},
       {"PROXY f\u00fcpy:85", "xn--fpy-hoa:85"},
+      {"UNIX /tmp/proxy.sock", "unix:///tmp/proxy.sock"},
+      {"UNIX /data/data/com.app/files/proxy.sock",
+       "unix:///data/data/com.app/files/proxy.sock"},
   };
 
   for (const auto& test : tests) {

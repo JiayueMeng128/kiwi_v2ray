@@ -41,6 +41,8 @@ ProxyServer::Scheme GetSchemeFromPacTypeInternal(base::StringPiece type) {
     return ProxyServer::SCHEME_HTTPS;
   if (base::EqualsCaseInsensitiveASCII(type, "quic"))
     return ProxyServer::SCHEME_QUIC;
+  if (base::EqualsCaseInsensitiveASCII(type, "unix"))
+    return ProxyServer::SCHEME_UNIX;
 
   return ProxyServer::SCHEME_INVALID;
 }
@@ -57,6 +59,14 @@ ProxyServer FromSchemeHostAndPort(ProxyServer::Scheme scheme,
     if (!host_and_port.empty())
       return ProxyServer();  // Invalid -- DIRECT cannot have a host/port.
     return ProxyServer::Direct();
+  }
+
+  // For Unix domain sockets, the entire host_and_port is the socket path
+  if (scheme == ProxyServer::SCHEME_UNIX) {
+    if (host_and_port.empty())
+      return ProxyServer();  // Invalid -- UNIX requires a path
+    // For Unix sockets, store the path in the host field with port 0
+    return ProxyServer(scheme, HostPortPair(host_and_port, 0));
   }
 
   url::Component username_component;
@@ -148,6 +158,9 @@ std::string ProxyServerToPacResultElement(const ProxyServer& proxy_server) {
       return std::string("QUIC ") +
              ConstructHostPortString(proxy_server.GetHost(),
                                      proxy_server.GetPort());
+    case ProxyServer::SCHEME_UNIX:
+      // For Unix domain sockets, just return the path without port
+      return std::string("UNIX ") + proxy_server.GetHost();
     default:
       // Got called with an invalid scheme.
       NOTREACHED();
@@ -199,6 +212,9 @@ std::string ProxyServerToProxyUri(const ProxyServer& proxy_server) {
       return std::string("quic://") +
              ConstructHostPortString(proxy_server.GetHost(),
                                      proxy_server.GetPort());
+    case ProxyServer::SCHEME_UNIX:
+      // For Unix domain sockets, return unix:// followed by the path
+      return std::string("unix://") + proxy_server.GetHost();
     default:
       // Got called with an invalid scheme.
       NOTREACHED();
@@ -221,6 +237,8 @@ ProxyServer::Scheme GetSchemeFromUriScheme(base::StringPiece scheme) {
     return ProxyServer::SCHEME_HTTPS;
   if (base::EqualsCaseInsensitiveASCII(scheme, "quic"))
     return ProxyServer::SCHEME_QUIC;
+  if (base::EqualsCaseInsensitiveASCII(scheme, "unix"))
+    return ProxyServer::SCHEME_UNIX;
   return ProxyServer::SCHEME_INVALID;
 }
 
